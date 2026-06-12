@@ -379,57 +379,50 @@
   </div>
 </div>
 <script>
-  async function fetchUSDPrice() {
-    try {
-      const res = await fetch('http://127.0.0.1:5050/usd-price');
-      const data = await res.json();
+async function fetchUSDPrice() {
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+    const data = await res.json();
 
-      if (data.usd_price_toman && data.datetime) {
-        const price = data.usd_price_toman;
-        const datetime = data.datetime;
+    const price = data.rates.IRR;
 
-        // نمایش قیمت و تاریخ
-        document.getElementById('usd-price').textContent = price.toLocaleString() + ' تومان';
-        document.getElementById('datetime').textContent = datetime;
+    document.getElementById('usd-price').textContent =
+      price.toLocaleString() + ' ریال';
 
-        // دریافت قیمت قبلی از localStorage
-        let lastPrice = localStorage.getItem('lastPrice');
-        lastPrice = lastPrice ? parseInt(lastPrice) : null;
+    document.getElementById('datetime').textContent =
+      new Date().toLocaleString('fa-IR');
 
-        const diffEl = document.getElementById('usd-change');
+    let lastPrice = localStorage.getItem('lastPrice');
+    lastPrice = lastPrice ? parseInt(lastPrice) : null;
 
-        if (lastPrice) {
-          const diff = price - lastPrice;
-          if(diff > 0){
-            diffEl.textContent = `⬆️ +${diff.toLocaleString()} تومان`;
-            diffEl.style.color = "green";
-          } else if(diff < 0){
-            diffEl.textContent = `⬇️ ${Math.abs(diff).toLocaleString()} تومان`;
-            diffEl.style.color = "red";
-          } else {
-            diffEl.textContent = "–";
-            diffEl.style.color = "black";
-          }
-        } else {
-          diffEl.textContent = "–";
-          diffEl.style.color = "black";
-        }
+    const diffEl = document.getElementById('usd-change');
 
-        // ذخیره قیمت فعلی
-        localStorage.setItem('lastPrice', price);
+    if (lastPrice) {
+      const diff = price - lastPrice;
+
+      if (diff > 0) {
+        diffEl.textContent = `⬆️ +${diff.toLocaleString()}`;
+        diffEl.style.color = "green";
+      } else if (diff < 0) {
+        diffEl.textContent = `⬇️ ${Math.abs(diff).toLocaleString()}`;
+        diffEl.style.color = "red";
       } else {
-        throw new Error("داده‌های لازم دریافت نشد");
+        diffEl.textContent = "بدون تغییر";
+        diffEl.style.color = "black";
       }
-    } catch (err) {
-      console.error('خطا:', err);
-      document.getElementById('usd-price').textContent = "خطا در دریافت قیمت";
-      document.getElementById('usd-change').textContent = "";
-      document.getElementById('datetime').textContent = "";
     }
-  }
 
-  fetchUSDPrice();
-  setInterval(fetchUSDPrice, 60000); // هر 60 ثانیه آپدیت شود
+    localStorage.setItem('lastPrice', price);
+
+  } catch (err) {
+    console.log("خطا:", err);
+    document.getElementById('usd-price').textContent =
+      "خطا در دریافت قیمت";
+  }
+}
+
+fetchUSDPrice();
+setInterval(fetchUSDPrice, 60000);
 </script>
 
 <style>
@@ -977,5 +970,6 @@
   <noscript><a href="https://www.livechat.com/chat-with/19176640/" rel="nofollow">Chat with us</a>, powered by <a href="https://www.livechat.com/?welcome" rel="noopener nofollow" target="_blank">LiveChat</a></noscript>
   <!-- End of LiveChat code -->
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
